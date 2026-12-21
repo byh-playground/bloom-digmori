@@ -1,4 +1,4 @@
-name: Verify original source and deploy Pages
+name: Verify and deploy Pages
 on:
   pull_request:
   push:
@@ -30,11 +30,26 @@ jobs:
           for s in root rock-chick mushroom-snail; do test -s "src/assets/units/$s/$s-parts.json"; node -e "JSON.parse(require('fs').readFileSync('src/assets/units/$s/$s-parts.json','utf8'))"; done
           find src -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -r -n1 node --check
           git diff --check
-      - name: Copy source bytes without building
+      - name: Install GameKit browser release tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+            repository: byh-playground/bloom-gamekit
+            ref: v0.69.13
+            persist-credentials: false
+            path: .browser-kit
+            sparse-checkout-cone-mode: false
+            sparse-checkout: |
+                /browser-build.mjs
+                /browser-loader.js
+      - name: Install the browser compiler
+        run: npm install --prefix .browser-kit --ignore-scripts --no-package-lock --no-save --no-audit --no-fund esbuild@0.28.2
+      - name: Stage and verify browser release
         run: |
           mkdir -p _site artifacts
           cp index.html .nojekyll _site/
           cp -R src previews _site/
+          node .browser-kit/browser-build.mjs stage _site browser.json
+          node .browser-kit/browser-build.mjs verify _site browser.json
           find _site -type f -exec sha256sum {} + | sort > artifacts/pages-sha256.txt
           # The player cut-out rig parts ship byte-for-byte: 34 PNGs (29 body parts + sword, spear, axe, pick and staff) plus the grip-point JSON.
           test "$(grep -c '_site/src/assets/player/[a-z_]*\.png$' artifacts/pages-sha256.txt)" -eq 34

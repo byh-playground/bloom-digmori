@@ -9,7 +9,7 @@ const started=Date.now(),errors=[],responses=[],pending=[],report={};
 const timeout=setTimeout(()=>{console.error('E2E exceeded 180 seconds');process.exit(1);},180000);
 let browser,server,page;
 const output=process.env.TEST_REPORT;
-const deploymentScope=process.env.E2E_SCOPE==='deployment';report.scope=deploymentScope?'no-build-deployment-user-flow':'full-core';
+const deploymentScope=process.env.E2E_SCOPE==='deployment';report.scope=deploymentScope?'deployment-user-flow':'full-core';
 try {
  let url=process.env.TEST_URL;
  if(!url){server=http.createServer(serveStatic);await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));url='http://127.0.0.1:'+server.address().port+'/bloom-digmori/';}
