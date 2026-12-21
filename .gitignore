@@ -3,4 +3,4 @@ __pycache__/
 
 node_modules/
 artifacts/
-
+/.browser-kit/
