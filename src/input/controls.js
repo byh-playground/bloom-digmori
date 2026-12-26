@@ -25,7 +25,8 @@ class Controls {
    if(/^Digit[1-9]$/.test(e.code))app.select(+e.code.slice(-1)-1);
   });
   canvas.addEventListener('pointerdown',e=>{if(app.modal())return;if(e.pointerType==='mouse'){canvas.focus({preventScroll:true});
-   if(this.locked())this.centerPointer();else{this.setPointer(e.clientX,e.clientY);canvas.requestPointerLock?.();}
+   if(this.locked())this.centerPointer();else{this.setPointer(e.clientX,e.clientY);// Only a real user gesture can lock. The demo sends synthetic pointer events.
+    if(e.isTrusted)canvas.requestPointerLock?.()?.catch(()=>this.setPointer(e.clientX,e.clientY));}
    if(e.button===0)this.primary(this.pointer.x,this.pointer.y,'mouse');if(e.button===2)this.secondary(this.pointer.x,this.pointer.y,'mouse');
   }else{e.preventDefault();this.setPointer(e.clientX,e.clientY,true);canvas.setPointerCapture(e.pointerId);this.touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
    const gesture={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false,held:false,timer:null};this.gestures.set(e.pointerId,gesture);
