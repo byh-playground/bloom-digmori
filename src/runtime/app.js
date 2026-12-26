@@ -18,12 +18,12 @@ class App {
   for(const key of ['shake','sound','numbers','textures','effects']){const box=$('option-'+key);if(!box)continue;if(typeof saved[key]==='boolean')this.renderer.combatFx.options[key]=saved[key];box.checked=this.renderer.combatFx.options[key];box.onchange=()=>{this.renderer.combatFx.options[key]=box.checked;if(key==='sound'&&box.checked)this.audio.unlock();try{localStorage.setItem('bloom-feedback-0170',JSON.stringify(this.renderer.combatFx.options));}catch{}};}
 
   $('journal-btn').onclick=()=>this.toggleJournal();$('journal-close').onclick=()=>this.toggleJournal(false);
-  $('journal-skills').onclick=e=>{const b=e.target.closest('[data-skill]');if(b)this.command({op:'upgrade',skill:b.dataset.skill});};
+  $('journal-skills').onclick=e=>{const b=e.target?.closest?.('[data-skill]');if(b)this.command({op:'upgrade',skill:b.dataset.skill});};
   $('menu-btn').onclick=()=>this.open('menu');$('inventory-btn').onclick=()=>this.toggleInventory();$('network-btn').onclick=()=>this.open('network');
   $('inventory-close').onclick=()=>this.toggleInventory(false);$('network-close').onclick=()=>{this.controls.release();$('network').hidden=true;$('world').focus({preventScroll:true});};$('resume').onclick=()=>this.closeAll();$('welcome-close').onclick=()=>this.closeWelcome();$('show-help').onclick=()=>{this.closeAll();this.showWelcome(true);};$('new-world').onclick=()=>this.newWorld($('seed-input').value);
   $('save-world').onclick=()=>this.save();$('load-world').onclick=()=>this.load();$('export-world').onclick=()=>this.export();$('import-world').onclick=()=>$('file-input').click();$('file-input').onchange=e=>{const f=e.target.files[0];if(f)this.import(f);};
   $('continue-end').onclick=()=>$('ending').hidden=true;$('host-room').onclick=()=>this.connect('host');$('join-room').onclick=()=>this.connect('join');$('reconnect-room').onclick=()=>this.reconnect();$('leave-room').onclick=()=>this.leave();
-  $('hotbar').onclick=e=>{const b=e.target.closest('[data-index]');if(b)this.select(+b.dataset.index);};
+  $('hotbar').onclick=e=>{const b=e.target?.closest?.('[data-index]');if(b)this.select(+b.dataset.index);};
   const invNode=$('inventory');
   const locateSlot=node=>{const b=node?.closest?.('[data-area]');return b?{area:b.dataset.area,index:b.dataset.area==='armor'?b.dataset.index:+b.dataset.index,element:b}:null;};
   invNode.addEventListener('pointerdown',e=>{const slot=locateSlot(e.target);if(!slot||e.button>2)return;e.preventDefault();
@@ -56,12 +56,12 @@ class App {
   };
   document.addEventListener('pointerup',releaseSlot);document.addEventListener('pointercancel',releaseSlot);
   invNode.addEventListener('contextmenu',e=>e.preventDefault());
-  $('recipe-list').onclick=e=>{const b=e.target.closest('[data-recipe]');if(!b)return;const id=b.dataset.recipe,r=RECIPES.find(r=>r.id===id);$('recipe-detail').textContent=recipeDetailText(r);this.command({op:'recipe',id});};
+  $('recipe-list').onclick=e=>{const b=e.target?.closest?.('[data-recipe]');if(!b)return;const id=b.dataset.recipe,r=RECIPES.find(r=>r.id===id);$('recipe-detail').textContent=recipeDetailText(r);this.command({op:'recipe',id});};
   $('craft-result').onclick=e=>this.command({op:'craft',all:e.shiftKey});$('recipe-search').oninput=()=>this.refreshInventory(true);$('craftable-only').onchange=()=>this.refreshInventory(true);
   // Touch: long press a slot to split. PC: right-click.
   $('drop-held').onclick=()=>this.command({op:'drop',all:true});
-  document.addEventListener('pointerover',e=>{const node=e.target.closest('[data-item]');if(!node||!ITEMS[node.dataset.item])return;const it=ITEMS[node.dataset.item],lines=[it.name];if(it.weapon){const w=WEAPONS[it.weapon];lines.push('무기: '+w.name+' · 공격 '+statStep(Math.max(STAT_SCALE.damage,w.damage+(MATERIALS[it.material]?.damageBonus??0)),STAT_SCALE.damage));}if(it.tool)lines.push('채광 등급 '+it.tier+' · 속도 ×'+it.miningSpeed);if(it.armor)lines.push('방어력 '+it.defense.toFixed(1));if(it.weight)lines.push('중량 '+it.weight.toFixed(1));$('tooltip').textContent=lines.join('\n');$('tooltip').hidden=false;$('tooltip').style.left=Math.min(e.clientX+14,innerWidth-235)+'px';$('tooltip').style.top=Math.max(4,Math.min(e.clientY-55,innerHeight-130))+'px';});
-  document.addEventListener('pointerout',e=>{if(e.target.closest?.('[data-item]'))$('tooltip').hidden=true;});
+  document.addEventListener('pointerover',e=>{const node=e.target?.closest?.('[data-item]');if(!node||!ITEMS[node.dataset.item])return;const it=ITEMS[node.dataset.item],lines=[it.name];if(it.weapon){const w=WEAPONS[it.weapon];lines.push('무기: '+w.name+' · 공격 '+statStep(Math.max(STAT_SCALE.damage,w.damage+(MATERIALS[it.material]?.damageBonus??0)),STAT_SCALE.damage));}if(it.tool)lines.push('채광 등급 '+it.tier+' · 속도 ×'+it.miningSpeed);if(it.armor)lines.push('방어력 '+it.defense.toFixed(1));if(it.weight)lines.push('중량 '+it.weight.toFixed(1));$('tooltip').textContent=lines.join('\n');$('tooltip').hidden=false;$('tooltip').style.left=Math.min(e.clientX+14,innerWidth-235)+'px';$('tooltip').style.top=Math.max(4,Math.min(e.clientY-55,innerHeight-130))+'px';});
+  document.addEventListener('pointerout',e=>{if(e.target?.closest?.('[data-item]'))$('tooltip').hidden=true;});
   if(this.debug){$('debugbar').hidden=false;$('debug-kit').onclick=()=>this.debugKit();$('debug-enemy').onclick=()=>this.debugEnemy();$('debug-boss').onclick=()=>this.debugBoss();}
  }
  open(id){this.controls.release();
