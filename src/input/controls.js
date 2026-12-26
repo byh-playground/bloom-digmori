@@ -14,7 +14,7 @@
 class Controls {
  constructor(app){this.app=app;this.actions=new app.gamekit.input.ActionState();this.buttons={left:false,right:false};this.actionQueue={left:[],right:[]};this.emitted={left:false,right:false};this.source={left:'mouse',right:'mouse'};this.underFeet=false;this.hold=false;this.joy={x:0,z:0};this.joySprint=false;this.pointer={x:innerWidth*.5,y:innerHeight*.5,shown:!matchMedia('(pointer:coarse)').matches};app.renderer.pointer=this.pointer;this.touches=new Map();this.gestures=new Map();this.gestureHoldMs=250;this.gestureSlop=13;this.pinch=0;this.lastAim={yaw:0,pitch:0};const canvas=app.renderer.canvas;
   this.domInput=app.gamekit.input.createDOMInput({target:canvas,state:this.actions,keys:{KeyW:'move.forward',KeyS:'move.back',KeyA:'move.left',KeyD:'move.right',ControlLeft:'move.sprint',ControlRight:'move.sprint',ShiftLeft:'move.context',ShiftRight:'move.context',Space:'move.jump'},touchAction:'none',excludeTarget:(target)=>app.modal()||!!target?.closest?.('input,textarea,select,button,a[href],[contenteditable]:not([contenteditable="false"]),[data-gamekit-ui]')});
-  document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select,[contenteditable]'))return;const active=!app.modal(),bag=e.code==='Tab'||e.code==='KeyI';
+  document.addEventListener('keydown',e=>{if(e.target?.closest?.('input,textarea,select,[contenteditable]'))return;const active=!app.modal(),bag=e.code==='Tab'||e.code==='KeyI';
    if(['KeyF','KeyG','KeyI','KeyJ','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9'].includes(e.code)||bag&&(active||!$('inventory').hidden))e.preventDefault();
    if(e.code==='Escape'){app.closeAll();return;}if(e.repeat)return;
    
@@ -25,7 +25,8 @@ class Controls {
    if(/^Digit[1-9]$/.test(e.code))app.select(+e.code.slice(-1)-1);
   });
   canvas.addEventListener('pointerdown',e=>{if(app.modal())return;if(e.pointerType==='mouse'){canvas.focus({preventScroll:true});
-   if(this.locked())this.centerPointer();else{this.setPointer(e.clientX,e.clientY);canvas.requestPointerLock?.();}
+   if(this.locked())this.centerPointer();else{this.setPointer(e.clientX,e.clientY);// Only a real user gesture can lock. The demo sends synthetic pointer events.
+    if(e.isTrusted)canvas.requestPointerLock?.()?.catch(()=>this.setPointer(e.clientX,e.clientY));}
    if(e.button===0)this.primary(this.pointer.x,this.pointer.y,'mouse');if(e.button===2)this.secondary(this.pointer.x,this.pointer.y,'mouse');
   }else{e.preventDefault();this.setPointer(e.clientX,e.clientY,true);canvas.setPointerCapture(e.pointerId);this.touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
    const gesture={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false,held:false,timer:null};this.gestures.set(e.pointerId,gesture);
